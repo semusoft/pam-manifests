@@ -54,7 +54,7 @@ spec:
                 secretKeyRef:
                   key: INNBETS_FEED_PREMATCH_PASSWORD
                   name: pam-auth-secret
-          image: <imageversion>
+          image: ghcr.io/semusoft/pam-innbets-feed-adapter:20260211214143
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 10
