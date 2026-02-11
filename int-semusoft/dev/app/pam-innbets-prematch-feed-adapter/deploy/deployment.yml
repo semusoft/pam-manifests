@@ -1,0 +1,101 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: pam-innbets-feed-adapter
+  name: pam-innbets-feed-adapter
+  namespace: pam
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: pam-innbets-feed-adapter
+  strategy:
+    rollingUpdates:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        ci-last-build: 2026-02-11 12:45:01
+        ci-last-commit:
+        ci-source-name: angelo.prisciantelli
+        ci-last_update: 2026-02-11 12:45:01
+      labels:
+        app: pam-innbets-feed-adapter
+        namespace: pam
+    spec:
+      nodeSelector:
+        pool_name: pam
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - pam-innbets-feed-adapter
+                topologyKey: kubernates.io/hostname
+              weight: 100
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: SPR_PROFILE
+              valueFrom:
+                configMapKeyRef:
+                  key: SPR_PROFILE
+                  name: pam-env-config
+            - name: INNBETS_FEED_PREMATCH_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: INNBETS_FEED_PREMATCH_PASSWORD
+                  name: pam-auth-secret
+          image: <imageversion>
+          imagePullPolicy: Always
+          livenessProbe:
+            failureThreshold: 10
+            httpGet:
+              path: <contextpath>/api/innbets-prematch-adapter/health/liveness
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 6
+          name: pam-innbets-feed-adapter
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            failureThreshold: 5
+            httpGet:
+              path: <contextpath>/api/innbets-prematch-adapter/health/readiness
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 6
+          resources:
+            limits:
+              memory: 650Mi
+            requests:
+              cpu: 100m
+              memory: 300Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: true
+            runAsUser: 65532
+          volumeMounts:
+            - mountPath: /home/nonroot/application/config
+              name: application-config
+              readOnly: true
+          volumes:
+            - configMap:
+                name: pam-innbets-feed-adapter-env-config
+              name: application-config
