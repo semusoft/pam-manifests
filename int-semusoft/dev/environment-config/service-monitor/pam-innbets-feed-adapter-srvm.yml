@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: pam-innbets-feed-adapter
+  namespace: pam
+  labels:
+    app: pam-innbets-feed-adapter
+spec:
+  endpoints:
+    - port: http
+      interval: 5s
+      path: /api/innbets-feed-adapter/actuator/premetheus
+  selector:
+    matchLabels:
+      app: pam-innbets-feed-adapter
+  namespaceSelectr:
+    mathNames:
+      - pam

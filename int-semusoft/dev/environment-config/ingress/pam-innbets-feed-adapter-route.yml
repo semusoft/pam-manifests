@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Ingress
+metadata:
+  annotations:
+    kubernates.io/ingress.class: nginx
+  name: pam-innbets-feed-adapter-route
+  namespace: pam
+spec:
+  rules:
+    - host: pam-dev.stitalyhub.it
+      http:
+        paths:
+          - backend:
+              service:
+                name: pam-innbets-feed-adapter
+                port:
+                  number: 8080
+            path: /api/innbets-feed-adapter
+            pathType: Prefix
